@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Poppins } from "next/font/google";
 import "./globals.css";
 
@@ -13,6 +13,11 @@ export const metadata: Metadata = {
   title: "SPIRO – Task Management with Gamification",
   description:
     "SPIRO is a gamified task-management web app. Complete tasks, level up your virtual pet, and stay productive.",
+  manifest: "/manifest.json",
+};
+
+export const viewport: Viewport = {
+  themeColor: "#1F3864",
 };
 
 import { ThemeProvider } from "@/components/ThemeProvider";
