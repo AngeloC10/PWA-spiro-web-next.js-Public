@@ -1,6 +1,8 @@
 import Header from '@/components/dashboard/Header'
 import Sidebar from '@/components/dashboard/Sidebar'
 import SessionWatcher from '@/components/ui/SessionWatcher'
+import NetworkWatcher from '@/components/ui/NetworkWatcher'
+import OfflineBanner from '@/components/ui/OfflineBanner'
 
 export default function DashboardLayout({
   children,
@@ -10,6 +12,8 @@ export default function DashboardLayout({
   return (
     <div className="flex min-h-screen bg-[var(--background)]">
       <SessionWatcher />
+      <NetworkWatcher />
+      <OfflineBanner />
       <Sidebar />
       <div className="flex-1 flex flex-col min-w-0">
         <Header />
@@ -20,3 +24,4 @@ export default function DashboardLayout({
     </div>
   )
 }
+

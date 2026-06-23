@@ -7,6 +7,7 @@ import type { Task, TaskStatus, TaskItem } from '@/types'
 import CreateTaskModal from '@/components/tasks/CreateTaskModal'
 import TaskDetailModal from '@/components/tasks/TaskDetailModal'
 import { usePetStore } from '@/store/petStore'
+import { useNetworkStore } from '@/store/networkStore'
 import AchievementToast from '@/components/ui/AchievementToast'
 import EmptyState from '@/components/ui/EmptyState'
 
@@ -34,6 +35,7 @@ export default function KanbanBoard({ initialTasks, userId, petId }: KanbanBoard
   const [tasks, setTasks] = useState<Task[]>(initialTasks)
   const supabase = createClient()
   const { addXpToday } = usePetStore()
+  const isOnline = useNetworkStore((s) => s.isOnline)
 
   // ── Achievement Toast State ────────────────────────────────────────────────
   interface ToastAch { name: string; icon: string; xp: number }
@@ -61,6 +63,9 @@ export default function KanbanBoard({ initialTasks, userId, petId }: KanbanBoard
 
   // ── Drag & Drop ───────────────────────────────────────────────────────────
   const handleDragEnd = async (result: DropResult) => {
+    // Silently ignore drags when offline — writing to Supabase would fail
+    if (!isOnline) return
+
     const { source, destination, draggableId } = result
 
     if (!destination) return
@@ -243,9 +248,10 @@ export default function KanbanBoard({ initialTasks, userId, petId }: KanbanBoard
                     )}
                   </h3>
                   <button
-                    onClick={() => setCreatingStatus(col.id)}
-                    className="text-[var(--text-muted)] hover:text-[var(--accent)] hover:bg-[rgba(0,172,193,0.1)] rounded px-2 py-0.5 transition-colors font-medium text-xl leading-none"
-                    title={`Añadir a ${col.title}`}
+                    onClick={() => isOnline && setCreatingStatus(col.id)}
+                    disabled={!isOnline}
+                    className="text-[var(--text-muted)] hover:text-[var(--accent)] hover:bg-[rgba(0,172,193,0.1)] rounded px-2 py-0.5 transition-colors font-medium text-xl leading-none disabled:opacity-30 disabled:cursor-not-allowed"
+                    title={!isOnline ? 'Sin conexión — no puedes añadir tareas ahora' : `Añadir a ${col.title}`}
                   >
                     +
                   </button>
@@ -283,7 +289,7 @@ export default function KanbanBoard({ initialTasks, userId, petId }: KanbanBoard
                               <div
                                 ref={provided.innerRef}
                                 {...provided.draggableProps}
-                                {...provided.dragHandleProps}
+                                {...(isOnline ? provided.dragHandleProps : {})}
                                 onClick={() => setSelectedTask(task)}
                                 className={`mb-3 bg-[var(--card-bg)] border border-[var(--border)] rounded-xl p-4 shadow-sm hover:border-[rgba(255,255,255,0.15)] transition-colors cursor-pointer border-l-4 ${
                                   PRIORITY_COLORS[task.priority] || PRIORITY_COLORS.medium
