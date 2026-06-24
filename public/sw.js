@@ -1,5 +1,5 @@
-const STATIC_CACHE = 'spiro-static-v2';
-const DATA_CACHE = 'spiro-data-v2';
+const STATIC_CACHE = 'spiro-static-v3';
+const DATA_CACHE = 'spiro-data-v3';
 const KNOWN_CACHES = [STATIC_CACHE, DATA_CACHE];
 
 const PRECACHE_URLS = [
@@ -47,9 +47,8 @@ function shouldBypass(url) {
     return true;
   }
 
-  // 2. Supabase GoTrue auth endpoints live at /auth/v1/*  → bypass.
-  //    Supabase REST/Storage live at /rest/v1/* and /storage/v1/* → NOT bypassed.
-  if (hostname.includes('supabase.co') && pathname.startsWith('/auth')) {
+  // Bypass ALL supabase.co requests temporarily to fix API key issue
+  if (hostname.includes('supabase.co')) {
     return true;
   }
 
